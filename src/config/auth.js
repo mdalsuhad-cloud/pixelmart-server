@@ -14,9 +14,8 @@ export function getAuth() {
 
   const secret = process.env.BETTER_AUTH_SECRET;
   const baseURL = process.env.BETTER_AUTH_URL;
-  const clientURL = process.env.CLIENT_URL || "http://localhost:3000";
+  const clientURL = process.env.CLIENT_URL;
 
-  // Validate environment variables
   if (!secret || secret.length < 32) {
     throw new Error(
       "BETTER_AUTH_SECRET must be at least 32 characters long."
@@ -24,12 +23,15 @@ export function getAuth() {
   }
 
   if (!baseURL) {
-    throw new Error("BETTER_AUTH_URL is missing from .env");
+    throw new Error("BETTER_AUTH_URL is missing.");
+  }
+
+  if (!clientURL) {
+    throw new Error("CLIENT_URL is missing.");
   }
 
   const socialProviders = {};
 
-  // Google OAuth configuration
   if (
     process.env.GOOGLE_CLIENT_ID &&
     process.env.GOOGLE_CLIENT_SECRET
@@ -80,6 +82,14 @@ export function getAuth() {
           defaultValue: "active",
           input: false,
         },
+      },
+    },
+
+    advanced: {
+      defaultCookieAttributes: {
+        sameSite: "none",
+        secure: true,
+        httpOnly: true,
       },
     },
   });
