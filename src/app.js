@@ -7,7 +7,9 @@ import rateLimit from "express-rate-limit";
 import { getAuth } from "./config/auth.js";
 import { toNodeHandler } from "better-auth/node";
 
+
 // Routes
+import reviews from "./routes/reviews.js";
 import products from "./routes/products.js";
 import sellers from "./routes/sellers.js";
 import orders from "./routes/orders.js";
@@ -131,7 +133,7 @@ app.use("/api/downloads", downloads);
 app.use("/api/ai", ai);
 app.use("/api/dashboard", dashboard);
 app.use("/api/admin", admin);
-
+app.use("/api/reviews", reviews);
 // 404 handler
 app.use(notFound);
 

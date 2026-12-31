@@ -1,5 +1,6 @@
 
 import { fromNodeHeaders } from "better-auth/node";
+import { ObjectId } from "mongodb";
 import { getAuth } from "../config/auth.js";
 import { getDB } from "../config/db.js";
 
@@ -17,14 +18,39 @@ export async function verifyToken(req, res, next) {
     }
 
     const db = getDB();
+    const userId = String(session.user.id);
 
-    // Better Auth user ID is stored as a string in the user collection.
-    const user = await db.collection("user").findOne({
-      _id: session.user.id,
+    // Check different MongoDB ID formats.
+    const conditions = [
+      { _id: userId },
+      { id: userId },
+    ];
+
+    if (ObjectId.isValid(userId)) {
+      conditions.push({
+        _id: new ObjectId(userId),
+      });
+    }
+
+    let user = await db.collection("user").findOne({
+      $or: conditions,
     });
 
+    // Fallback: find the authenticated user by email.
+    if (!user && session.user.email) {
+      user = await db.collection("user").findOne({
+        email: session.user.email,
+      });
+    }
+
     if (!user) {
-      return res.status(401).json({
+      console.error("User lookup failed:", {
+        userId,
+        database: db.databaseName,
+        collection: "user",
+      });
+
+      return res.status(404).json({
         success: false,
         message: "User account not found",
       });
@@ -38,7 +64,7 @@ export async function verifyToken(req, res, next) {
     }
 
     req.user = {
-      id: session.user.id,
+      id: userId,
       email: session.user.email,
       name: session.user.name,
       role: user.role || session.user.role || "buyer",
