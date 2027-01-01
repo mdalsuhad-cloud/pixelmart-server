@@ -13,6 +13,7 @@ async function createAdmin() {
     }
 
     const db = getDB();
+    console.log("Connected Database:", db.databaseName);
 
     const user = await db.collection("user").findOne({
       email: { $regex: `^${email}$`, $options: "i" },
