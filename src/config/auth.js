@@ -6,15 +6,13 @@ import { getDB } from "./db.js";
 let instance;
 
 export function getAuth() {
-  if (instance) {
-    return instance;
-  }
+  if (instance) return instance;
 
   const db = getDB();
 
   const secret = process.env.BETTER_AUTH_SECRET;
-  const baseURL = process.env.BETTER_AUTH_URL;
-  const clientURL = process.env.CLIENT_URL;
+  const baseURL = process.env.BETTER_AUTH_URL?.replace(/\/$/, "");
+  const clientURL = process.env.CLIENT_URL?.replace(/\/$/, "");
 
   if (!secret || secret.length < 32) {
     throw new Error(
